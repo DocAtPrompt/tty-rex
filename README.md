@@ -1,10 +1,12 @@
 # tty-rex
 
-A terminal love letter to Chrome's offline T-Rex runner — written in Rust, drawn with Unicode block characters, played wherever your shell lives.
+A terminal love letter to Chrome's offline T-Rex runner — written in Rust on top of [`crossterm`](https://crates.io/crates/crossterm), drawn with Unicode block characters, played wherever your shell lives.
 
 ```sh
 cargo run --release
 ```
+
+> **Status:** developed and tested on macOS only. crossterm itself supports Linux and Windows (modern Windows Terminal), and the code uses no platform-specific calls, but the rendering and key handling have not been verified there. If you run it on something other than macOS, please open an issue with what you saw.
 
 ---
 
@@ -24,13 +26,16 @@ You can still play the original at `chrome://dino` in any Chrome browser, online
 
 ## Screenshots
 
-Title screen (white background, dark foreground — Chrome-dino convention):
+All three views below show the same 80×24 terminal layout. White background and dark foreground are forced by the renderer (Chrome-dino convention) so the game looks the same regardless of your terminal theme.
+
+**Title screen** — current score and HI sit in the top-right corner; on first launch both are zero. The dino stands idle behind the overlay.
 
 ```
-                                                       00000   HI 00000
+                                                              00000   HI 00000
 
-
-
+       ___                                                 _____
+     _(   )_                                            _(       )_
+    (_______)                                          ( _________)
 
                 █████ █████ █   █     ████  █████ █   █
                   █     █    █ █      █   █ █      █ █
@@ -45,56 +50,68 @@ Title screen (white background, dark foreground — Chrome-dino convention):
               SPACE/↑ jump   ↓ duck   ← → difficulty   Q quit
 
 
-
-
-────────────────────────────────────────────────────────────────────────────
+          ████
+          ██▀▀
+      ▄   ███▀
+          ▀█████▀
+            ▀  █
+────────────────────────────────────────────────────────────────────────────────
+   ·               ·               ·               ·               ·
 ```
 
-In-game (current score top-left of the HUD column, HI in the corner, last finished runs underneath):
+**In-game** — the run-history column lives under HI: `LAST` is the most recent finished round, older runs stack chronologically below. Two pterodactyls in flight (one HIGH, one LOW), a large cactus on the ground, the dino mid-stride.
 
 ```
-01234                                               HI 04567
-                                                  LAST 03210
-                                                       02890
-                                                       03100
-                                                       01450
-   ___                                                 02080
- _(   )_       ___                                     00940
-(_______)   _(   )_
-              _ _ _      ▙  ▟           ▄    ▄          █
-        ____   )(__)__    ▀▀                ▀██▀         █▄█▄█
-                                                          ▀█▀
-    ████                                                   █
-    ██▀▀
-▄   ███▀
-▀█████▀
-  ▀  █
-────────────────────────────────────────────────────────────────────────────
- ·             ·            ·         ·           ·         ·
+01234                                                       HI 04567
+                                                          LAST 03210
+                                                               02890
+                                                               03100
+                                                               01450
+                                                               02080
+                                                               00940
+        ___
+      _(   )_
+     (_______)
+
+
+                                          ▙  ▟
+                                           ▀▀
+
+          ████                       ▄    ▄
+          ██▀▀                        ▀██▀                  █
+      ▄   ███▀                                            █▄█▄█
+          ▀█████▀                                          ▀█▀
+            ▀  █                                            █
+────────────────────────────────────────────────────────────────────────────────
+   ·               ·               ·               ·               ·
 ```
 
-Game over (no difficulty selector — the run-history list keeps it honest):
+**Game over** — no difficulty selector here; the locked difficulty keeps the high-score honest. The run that just ended is already recorded as `LAST`. Dead-dino sprite has an `x` for an eye.
 
 ```
-03812                                              HI 04567
-                                                  LAST 03812
+03812                                                       HI 04567
+                                                          LAST 03812
+                                                               03210
+                                                               02890
+                                                               03100
+                                                               01450
+                                                               02080
+              █████ █████ █   █ █████   █████ █   █ █████ ████
+              █     █   █ ██ ██ █       █   █ █   █ █     █   █
+              █  ██ █████ █ █ █ ████    █   █ █   █ ████  ████
+              █   █ █   █ █   █ █       █   █  █ █  █     █  █
+              █████ █   █ █   █ █████   █████   █   █████ █   █
+
+                              SPACE restart   Q quit
 
 
-      █████ █████ █   █ █████   █████ █   █ █████ ████
-      █     █   █ ██ ██ █       █   █ █   █ █     █   █
-      █  ██ █████ █ █ █ ████    █   █ █   █ ████  ████
-      █   █ █   █ █   █ █       █   █  █ █  █     █  █
-      █████ █   █ █   █ █████   █████   █   █████ █   █
-
-                       SPACE restart   Q quit
-
-
-    ████
-    ██▀▀
-▄   ██x▀
-▀█████▀
-  ▀█▀█
-────────────────────────────────────────────────────────────────────────────
+          ████
+          ██▀▀                                              █
+      ▄   ██x▀                                            █▄█▄█
+          ▀█████▀                                          ▀█▀
+            ▀█▀█                                            █
+────────────────────────────────────────────────────────────────────────────────
+   ·               ·               ·               ·               ·
 ```
 
 ## Install / Build
@@ -160,7 +177,21 @@ A single-file Rust program, ~1300 lines including 16 unit tests. Architecture is
 
 **Duck-end snap.** When the duck timer expires, the dino has to "stand up" — its `dino_y` jumps from `ground_y - 3` (duck height) up to `ground_y - 5` (run height) in a single frame. A naive snap (`if dino_y >= ground_top { snap }`) also fired when the player jumped *out of* a duck pose, because the negative `vy` of the jump impulse ran through the `else` branch, the snap saw a `dino_y` "below" the running ground top, and zeroed `vy`. Effect: the jump silently failed. Fix: gate the snap on `vy >= 0.0` so it only triggers when the dino is descending or at rest.
 
-**Key release events.** Not portable. crossterm only emits `KeyEventKind::Release` if you opt into kitty-keyboard-protocol enhancements, which most terminals don't support. Work-around: a "duck-until" timer. Each Down keypress (auto-repeated by the terminal itself while held) refreshes a timer 0.6 s into the future; when the player releases, the timer expires and ducking ends. Brittle on terminals with very slow auto-repeat, but pragmatic.
+**Key event kinds across platforms.** crossterm normalises key events into `Press`, `Repeat`, and `Release` variants, but what your terminal actually emits varies a lot:
+
+- macOS / Linux without kitty-keyboard-protocol enhancements: only `Press`. Holding a key produces a stream of `Press` events at the terminal's auto-repeat rate.
+- Windows console (modern Windows Terminal): `Press` AND `Release` for every key, by default. A naïve handler that reacts to "any key event" would call `jump()` twice per tap.
+
+The input loop guards against both with a single match arm:
+
+```rust
+Event::Key(KeyEvent { code, modifiers, kind, .. })
+    if matches!(kind, KeyEventKind::Press | KeyEventKind::Repeat) => { ... }
+```
+
+`Release` events are filtered out by the guard, so each player keypress drives exactly one game action regardless of platform.
+
+**Ducking without release events.** Since `Release` isn't reliable everywhere, ducking is timer-based instead of edge-triggered. Each Down keypress (auto-repeated by the terminal while held) refreshes a `duck_until` 0.6 s into the future; when the player releases, no more events arrive, the timer expires, and ducking ends. Brittle on terminals with very slow auto-repeat, but pragmatic.
 
 **Terminal background.** Originally I let the user's terminal theme show through. Then somebody with a white terminal could not read the white-on-white score. Fix: force a white background and use only dark ANSI foreground colors for everything in the play field. Looks identical to Chrome dino regardless of the user's profile. ANSI colors only — `Color::Rgb` would have looked nicer but support varies wildly across emulators.
 
@@ -193,7 +224,9 @@ No license file yet — add one before publishing if you intend others to fork o
 
 ## Acknowledgements
 
-Original Chrome dino: Sebastien Gabriel, Alan Bettes, Edward Jung at Google. Marc Bolan, in absentia.
+- Original Chrome dino: **Sebastien Gabriel**, **Alan Bettes**, **Edward Jung** at Google.
+- **Marc Bolan**, in absentia, for the codename.
+- [`crossterm`](https://github.com/crossterm-rs/crossterm) — the cross-platform terminal-manipulation crate that does all the heavy lifting (raw mode, alternate screen, ANSI sequences, key events, the lot).
 
 ---
 
