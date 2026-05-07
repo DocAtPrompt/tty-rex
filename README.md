@@ -31,7 +31,7 @@ All three views below show the same 80×24 terminal layout. White background and
 **Title screen** — current score and HI sit in the top-right corner; on first launch both are zero. The dino stands idle behind the overlay.
 
 ```
-                                                              00000   HI 00000
+                                                               00000   HI 00000
 
        ___                                                 _____
      _(   )_                                            _(       )_
@@ -48,13 +48,11 @@ All three views below show the same 80×24 terminal layout. White background and
                   ←  RELAXED   [ STANDARD ]   BRUTAL  →
 
               SPACE/↑ jump   ↓ duck   ← → difficulty   Q quit
-
-
           ████
           ██▀▀
       ▄   ███▀
-          ▀█████▀
-            ▀  █
+      ▀█████▀
+        ▀  █
 ────────────────────────────────────────────────────────────────────────────────
    ·               ·               ·               ·               ·
 ```
@@ -62,40 +60,41 @@ All three views below show the same 80×24 terminal layout. White background and
 **In-game** — the run-history column lives under HI: `LAST` is the most recent finished round, older runs stack chronologically below. Two pterodactyls in flight (one HIGH, one LOW), a large cactus on the ground, the dino mid-stride.
 
 ```
-01234                                                       HI 04567
-                                                          LAST 03210
-                                                               02890
-                                                               03100
-                                                               01450
-                                                               02080
-                                                               00940
-        ___
-      _(   )_
-     (_______)
+                                                               01234   HI 04567
+                                                             LAST 03210
+                                                                  02890
+                                                                  03100
+                                                                  01450
+                                                                  02080
+                                                                  00940
+
+       ___
+     _(   )_
+    (_______)
 
 
                                           ▙  ▟
                                            ▀▀
 
-          ████                       ▄    ▄
-          ██▀▀                        ▀██▀                  █
-      ▄   ███▀                                            █▄█▄█
-          ▀█████▀                                          ▀█▀
-            ▀  █                                            █
+          ████             ▄    ▄
+          ██▀▀              ▀██▀                          █
+      ▄   ███▀                                          █▄█▄█
+      ▀█████▀                                            ▀█▀
+        ▀  █                                              █
 ────────────────────────────────────────────────────────────────────────────────
    ·               ·               ·               ·               ·
 ```
 
-**Game over** — no difficulty selector here; the locked difficulty keeps the high-score honest. The run that just ended is already recorded as `LAST`. Dead-dino sprite has an `x` for an eye.
+**Game over** — no difficulty selector here; the locked difficulty keeps the high-score honest. The run that just ended is already recorded as `LAST`. Dead-dino has an `x` for an eye and a frozen-leg pose. The cactus that killed it sits right next to the dino's body.
 
 ```
-03812                                                       HI 04567
-                                                          LAST 03812
-                                                               03210
-                                                               02890
-                                                               03100
-                                                               01450
-                                                               02080
+                                                               03812   HI 04567
+                                                             LAST 03812
+                                                                  03210
+                                                                  02890
+                                                                  03100
+                                                                  01450
+                                                                  02080
               █████ █████ █   █ █████   █████ █   █ █████ ████
               █     █   █ ██ ██ █       █   █ █   █ █     █   █
               █  ██ █████ █ █ █ ████    █   █ █   █ ████  ████
@@ -105,11 +104,11 @@ All three views below show the same 80×24 terminal layout. White background and
                               SPACE restart   Q quit
 
 
-          ████
-          ██▀▀                                              █
-      ▄   ██x▀                                            █▄█▄█
-          ▀█████▀                                          ▀█▀
-            ▀█▀█                                            █
+          ████    █
+          ██▀▀  █▄█▄█
+      ▄   ██x▀   ▀█▀
+      ▀█████▀     █
+        ▀█▀█
 ────────────────────────────────────────────────────────────────────────────────
    ·               ·               ·               ·               ·
 ```
