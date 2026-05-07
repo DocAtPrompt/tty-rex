@@ -12,7 +12,7 @@ cargo run --release
 
 ## Why this exists
 
-I'm a sucker for retro arcade-y things. The Chrome dino is one of those rare tiny games that's *perfect on its purpose*: pure timing, no scoreboard nags, no power-ups, no shop. It exists where you accidentally meet it (an offline error page) and asks nothing of you except attention.
+I'm an aficionado of retro arcade-y things. The Chrome dino is one of those rare tiny games that's *perfect on its purpose*: pure timing, no scoreboard nags, no power-ups, no shop. It exists where you accidentally meet it (an offline error page) and asks nothing of you except attention.
 
 This is my homage. Same idea, but it doesn't need your wifi to be down — just a terminal. Built mostly because I wanted to see how far you can push terminal rendering before it stops feeling like ASCII art and starts feeling like a tiny game.
 
